@@ -857,9 +857,14 @@ What's about the user, never a look:
 - `stealth`: `true` keeps the Herdr window out of screen sharing, recordings
   and screenshots (Zoom, Teams, Meet, OBS, PrintScreen); it still shows
   normally on this screen (default `false`, Settings → Privacy). Windows 10
-  2004+ leaves the window out of captures (older Windows captures it black);
-  macOS marks it not shareable, which newer macOS capture APIs may ignore.
-  Linux has no such control. Changes apply immediately.
+  2004+ leaves the window out of captures (older Windows captures it black),
+  and the taskbar preview and Peek show the icon instead of the window.
+  macOS marks it not shareable: honored on macOS 14 and macOS 26+, while on
+  macOS 15 (Sequoia) ScreenCaptureKit apps (most sharing and recording apps)
+  ignore it. Linux has no such control. On every platform the window's
+  accessibility tree is published empty while stealth is on, so other
+  programs can't read its labels and text (screen readers see an empty window).
+  Changes apply immediately.
 - `pane_scrollbars`: `false` hides the scroll position thumb at a terminal
   pane's right edge (default `true`). It shows only when the pane has
   scrollback — never on the alternate screen (editors, pagers) — and

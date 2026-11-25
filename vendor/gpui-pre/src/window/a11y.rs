@@ -128,6 +128,10 @@ pub(crate) struct A11y {
     ///
     /// [forcibly disabled]: crate::Application::new_inaccessible
     force_disabled: bool,
+    /// HERDR: while set, every tree update carries only the bare window node
+    /// (no labels, no text), so other programs can't read the window's
+    /// contents through the accessibility APIs. Toggled at run time.
+    suppressed: bool,
     /// Whether a11y features have been requested by the system.
     ///
     /// Updated by AccessKit using callbacks provided to the adapter. Can change
@@ -171,6 +175,7 @@ impl A11y {
     ) -> Self {
         Self {
             force_disabled,
+            suppressed: false,
             active_flag,
             active_this_frame: false,
             nodes: A11yNodeBuilder::new(),
@@ -215,6 +220,11 @@ impl A11y {
 
     pub(crate) fn is_enabled(&self) -> bool {
         !self.force_disabled
+    }
+
+    /// HERDR: see [`Self::suppressed`]. Returns whether it changed.
+    pub(crate) fn set_suppressed(&mut self, suppressed: bool) -> bool {
+        std::mem::replace(&mut self.suppressed, suppressed) != suppressed
     }
 
     pub(crate) fn is_active(&self) -> bool {
@@ -281,7 +291,16 @@ impl A11y {
 
     /// Finalize the tree and produce a [`TreeUpdate`] for the platform adapter.
     pub(crate) fn end_frame(&mut self, frame: debug::FrameDebugInfo) -> TreeUpdate {
-        let update = self.nodes.finalize();
+        let mut update = self.nodes.finalize();
+        if self.suppressed {
+            // HERDR: publish the window node alone; the previous tree's nodes
+            // drop out because the root no longer lists them.
+            update.nodes.retain(|(id, _)| *id == ROOT_NODE_ID);
+            for (_, node) in &mut update.nodes {
+                node.clear_children();
+            }
+            update.focus = ROOT_NODE_ID;
+        }
         self.debug.capture(
             &update,
             self.nodes.focus,
@@ -901,5 +920,33 @@ mod tests {
 
         let update = a11y.end_frame(Default::default());
         assert_eq!(update.focus, a);
+    }
+
+    // HERDR: a suppressed window publishes only its bare root node.
+    #[test]
+    fn suppressed_frames_publish_only_the_root() {
+        let mut a11y = new_a11y();
+        assert!(a11y.set_suppressed(true));
+        assert!(!a11y.set_suppressed(true));
+        let label = NodeId(1);
+        let mut node = accesskit::Node::new(Role::Label);
+        node.set_value("secret project");
+        assert!(a11y.nodes.push(label, node));
+        a11y.set_focusable(label, FocusId::default());
+        a11y.set_focus(label);
+        a11y.nodes.pop();
+
+        let update = a11y.end_frame(Default::default());
+        assert_eq!(update.nodes.len(), 1);
+        assert_eq!(update.nodes[0].0, ROOT_NODE_ID);
+        assert!(update.nodes[0].1.children().is_empty());
+        assert_eq!(update.focus, ROOT_NODE_ID);
+
+        // Turned off again, the next frame is whole.
+        assert!(a11y.set_suppressed(false));
+        a11y.begin_frame();
+        assert!(a11y.nodes.push(label, test_node()));
+        a11y.nodes.pop();
+        assert_eq!(a11y.end_frame(Default::default()).nodes.len(), 2);
     }
 }

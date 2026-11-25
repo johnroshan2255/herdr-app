@@ -7047,6 +7047,15 @@ impl Window {
         self.a11y.is_enabled()
     }
 
+    /// HERDR: while `suppressed`, assistive technology (and any other program
+    /// using the accessibility APIs) sees only an empty window: no labels, no
+    /// text. Takes effect on the next frame.
+    pub fn set_a11y_suppressed(&mut self, suppressed: bool) {
+        if self.a11y.set_suppressed(suppressed) {
+            self.refresh();
+        }
+    }
+
     /// Returns whether accessibility features are active for this frame,
     /// i.e. whether assistive technology (such as a screen reader) is
     /// connected and an accessibility tree is being built.

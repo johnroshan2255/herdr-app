@@ -852,7 +852,7 @@ export default class Settings extends View {
       platform === "linux"
         ? "Not available on Linux: its desktops can't keep one window out of captures."
         : "Keeps Herdr out of screen sharing, recordings and screenshots (Zoom, Teams, Meet, OBS, PrintScreen). You still see it normally." +
-          (platform === "macos" ? " Some newer macOS capture tools may still see it." : "");
+          (platform === "macos" ? " Works on macOS 14 and macOS 26 or later; on macOS 15 (Sequoia) most sharing apps can still see it." : "");
     const body = v_flex()
       .w_full()
       .child(this.heading(t, "Stealth"))

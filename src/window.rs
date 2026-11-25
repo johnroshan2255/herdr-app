@@ -956,6 +956,7 @@ impl AppWindow {
             mods::note_fonts(cx);
         }
         let s = settings::Settings::compose(&self.person, &self.chrome.look, self.system_dark);
+        crate::stealth::apply(window, s.stealth);
         let problems = s.problems();
         if !problems.is_empty() {
             self.report_layout(&problems.join("; "));

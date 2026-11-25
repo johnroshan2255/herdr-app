@@ -29,6 +29,7 @@ mod programs;
 mod remote_shell;
 mod settings;
 mod setup;
+mod stealth;
 mod sound;
 mod spawn;
 mod sprites;

@@ -854,6 +854,12 @@ What's about the user, never a look:
   pastes clipboard text. Middle-click pastes the clipboard on Windows and does
   nothing on macOS. Programs that capture the mouse still receive middle-clicks.
   Hold Shift while dragging in programs that capture the mouse.
+- `stealth`: `true` keeps the Herdr window out of screen sharing, recordings
+  and screenshots (Zoom, Teams, Meet, OBS, PrintScreen); it still shows
+  normally on this screen (default `false`, Settings → Privacy). Windows 10
+  2004+ leaves the window out of captures (older Windows captures it black);
+  macOS marks it not shareable, which newer macOS capture APIs may ignore.
+  Linux has no such control. Changes apply immediately.
 - `pane_scrollbars`: `false` hides the scroll position thumb at a terminal
   pane's right edge (default `true`). It shows only when the pane has
   scrollback — never on the alternate screen (editors, pagers) — and

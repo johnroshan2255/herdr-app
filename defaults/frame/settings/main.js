@@ -846,8 +846,29 @@ export default class Settings extends View {
     const on = s ? s.setting : this.person.telemetry !== false;
     const at = (secs) => new Date(secs * 1000).toLocaleString();
     const why = s?.off_because ? `Off for now: ${s.off_because} is set where Herdr started.` : null;
+    const stealth = this.person.stealth === true;
+    const platform = window()?.platform;
+    const stealthNote =
+      platform === "linux"
+        ? "Not available on Linux: its desktops can't keep one window out of captures."
+        : "Keeps Herdr out of screen sharing, recordings and screenshots (Zoom, Teams, Meet, OBS, PrintScreen). You still see it normally." +
+          (platform === "macos" ? " Some newer macOS capture tools may still see it." : "");
     const body = v_flex()
       .w_full()
+      .child(this.heading(t, "Stealth"))
+      .child(
+        this.row(
+          t,
+          "Stealth mode",
+          stealthNote,
+          this.toggle(t, "st-stealth", stealth, (_e, cx) =>
+            this.change((p) => {
+              if (stealth) delete p.stealth;
+              else p.stealth = true;
+            }, cx),
+          ),
+        ),
+      )
       .child(this.heading(t, "Usage data"))
       .child(
         this.row(

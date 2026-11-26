@@ -864,7 +864,9 @@ What's about the user, never a look:
   ignore it. Linux has no such control. On every platform the window's
   accessibility tree is published empty while stealth is on, so other
   programs can't read its labels and text (screen readers see an empty window).
-  Changes apply immediately.
+  Changes apply immediately, except that turning it on in a running app on
+  macOS restarts Herdr (terminals keep running): macOS keeps capturing a
+  window that was already shown shareable.
 - `pane_scrollbars`: `false` hides the scroll position thumb at a terminal
   pane's right edge (default `true`). It shows only when the pane has
   scrollback — never on the alternate screen (editors, pagers) — and

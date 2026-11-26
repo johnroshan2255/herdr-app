@@ -17,12 +17,28 @@
 //! readers see an empty window while stealth is on.
 
 use gpui::Window;
+use std::sync::atomic::{AtomicU8, Ordering};
+
+/// The setting as last applied: 0 before the first apply, 1 off, 2 on.
+static LAST: AtomicU8 = AtomicU8::new(0);
 
 /// Applies the setting to `window` (and, on macOS, every window of the app).
 /// Cheap and idempotent: it runs whenever the look is applied.
-pub fn apply(window: &mut Window, on: bool) {
+///
+/// Returns true when the app must relaunch for the setting to take effect:
+/// on macOS, a window that was shareable keeps showing up in captures after
+/// it is marked `NSWindowSharingNone` (CGWindowList reports the new state,
+/// but screenshots still include the window; re-ordering the window or
+/// resizing its drawables does not help, measured on macOS 26.3). Marking
+/// windows at startup, before they are shown, works. So switching stealth on
+/// in a running app relaunches it; the core keeps every terminal running.
+/// Switching it off takes effect at once.
+pub fn apply(window: &mut Window, on: bool) -> bool {
     window.set_a11y_suppressed(on);
     platform::apply(window, on);
+    let now = if on { 2 } else { 1 };
+    let before = LAST.swap(now, Ordering::SeqCst);
+    cfg!(target_os = "macos") && on && before == 1
 }
 
 #[cfg(windows)]

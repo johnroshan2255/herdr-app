@@ -956,7 +956,15 @@ impl AppWindow {
             mods::note_fonts(cx);
         }
         let s = settings::Settings::compose(&self.person, &self.chrome.look, self.system_dark);
-        crate::stealth::apply(window, s.stealth);
+        if crate::stealth::apply(window, s.stealth) {
+            // macOS keeps capturing a window that was shown shareable
+            // (stealth.rs): reopen the app so its windows start hidden.
+            cx.defer_in(window, |this, window, cx| {
+                this.drain_documents(window, cx);
+                crate::update::relaunch();
+                cx.quit();
+            });
+        }
         let problems = s.problems();
         if !problems.is_empty() {
             self.report_layout(&problems.join("; "));

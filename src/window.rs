@@ -965,6 +965,7 @@ impl AppWindow {
                 cx.quit();
             });
         }
+        crate::stealth::apply_dock(cx, s.hide_dock_icon);
         let problems = s.problems();
         if !problems.is_empty() {
             self.report_layout(&problems.join("; "));

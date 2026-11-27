@@ -2,7 +2,8 @@
 
 > **Unofficial fork** of [herdrdev/herdr-app](https://github.com/herdrdev/herdr-app), not made or supported by the Herdr team.
 > Changes in this fork: **Stealth mode** (Settings → Privacy, or `"stealth": true` in settings.json) keeps the window out of
-> screen sharing, recordings and screenshots on Windows and macOS (`src/stealth.rs`).
+> screen sharing, recordings and screenshots on Windows and macOS (`src/stealth.rs`). **Hide Dock icon**
+> (Settings → Privacy, or `"hide_dock_icon": true`) runs the app without a Dock icon on macOS.
 
 Herdr is a desktop app for terminals and coding agents. Keep work in spaces, see which agents need you, and leave terminals running when you close the window.
 

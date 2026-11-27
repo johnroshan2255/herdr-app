@@ -182,9 +182,12 @@ fn main() {
         eprintln!("herdr-app: cannot write {}: {e}", mods::app_dir().display());
     }
 
+    // macOS: without a Dock icon from the start when the person asked for it.
+    let dock = stealth::dock_at_start(person.as_ref().is_ok_and(|p| p.hide_dock_icon));
     gpui_platform::application()
         // Mods run programs already; the user's own links (dotfiles, Nix) may point out.
         .with_assets(gpui_shell::AppAssets::new(mods::app_dir()).following_links())
+        .with_activation_policy(dock)
         .run(move |cx| {
             let fonts = settings::BUNDLED_FONTS.iter().map(|f| std::borrow::Cow::Borrowed(*f)).collect();
             if let Err(e) = cx.text_system().add_fonts(fonts) {

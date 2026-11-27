@@ -15,8 +15,16 @@
 //! AT-SPI) is published empty, so programs can't read names and labels off
 //! the window without a screenshot either (vendor/gpui-pre, HERDR:). Screen
 //! readers see an empty window while stealth is on.
+//!
+//! The Dock icon is a setting of its own (`"hide_dock_icon": true`, macOS):
+//! the app runs as an accessory app, with no Dock icon, no entry in the
+//! Cmd+Tab switcher and no menu bar. Its windows and menu shortcuts work as
+//! before. gpui makes every windowed app a regular one when it finishes
+//! launching, which also overrides `LSUIElement` in a bundle's Info.plist, so
+//! the policy is chosen here: before the app starts (`dock_at_start`) and
+//! when the setting changes (`apply_dock`).
 
-use gpui::Window;
+use gpui::{ActivationPolicy, App, Window};
 use std::sync::atomic::{AtomicU8, Ordering};
 
 /// The setting as last applied: 0 before the first apply, 1 off, 2 on.
@@ -39,6 +47,34 @@ pub fn apply(window: &mut Window, on: bool) -> bool {
     let now = if on { 2 } else { 1 };
     let before = LAST.swap(now, Ordering::SeqCst);
     cfg!(target_os = "macos") && on && before == 1
+}
+
+/// The Dock setting as last applied: 0 before the first apply, 1 shown, 2 hidden.
+static DOCK: AtomicU8 = AtomicU8::new(0);
+
+fn dock_policy(hide: bool) -> ActivationPolicy {
+    if hide { ActivationPolicy::Accessory } else { ActivationPolicy::Regular }
+}
+
+/// The activation policy to start the app with, from settings.json as read
+/// before the window opens: an app that starts as an accessory never shows a
+/// Dock icon (with `LSUIElement` in the bundle, not even while launching).
+pub fn dock_at_start(hide: bool) -> ActivationPolicy {
+    DOCK.store(if hide { 2 } else { 1 }, Ordering::SeqCst);
+    dock_policy(hide)
+}
+
+/// Applies a changed `hide_dock_icon` to the running app. Only macOS has an
+/// activation policy; elsewhere this does nothing.
+pub fn apply_dock(cx: &mut App, hide: bool) {
+    let now = if hide { 2 } else { 1 };
+    if DOCK.swap(now, Ordering::SeqCst) == now {
+        return;
+    }
+    cx.set_activation_policy(dock_policy(hide));
+    // Changing the policy deactivates the app, and a regular app's menu bar
+    // only appears once it is activated again.
+    cx.activate(true);
 }
 
 #[cfg(windows)]

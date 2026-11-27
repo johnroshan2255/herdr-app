@@ -847,6 +847,7 @@ export default class Settings extends View {
     const at = (secs) => new Date(secs * 1000).toLocaleString();
     const why = s?.off_because ? `Off for now: ${s.off_because} is set where Herdr started.` : null;
     const stealth = this.person.stealth === true;
+    const hideDock = this.person.hide_dock_icon === true;
     const platform = window()?.platform;
     const stealthNote =
       platform === "linux"
@@ -868,6 +869,21 @@ export default class Settings extends View {
               if (stealth) delete p.stealth;
               else p.stealth = true;
             }, cx),
+          ),
+        ),
+      )
+      .when(platform === "macos", (el) =>
+        el.child(
+          this.row(
+            t,
+            "Hide Dock icon",
+            "Runs Herdr without a Dock icon. It also leaves the Cmd+Tab switcher and has no menu bar; shortcuts still work. To bring a closed window back, open Herdr again from Spotlight or Finder.",
+            this.toggle(t, "st-hide-dock", hideDock, (_e, cx) =>
+              this.change((p) => {
+                if (hideDock) delete p.hide_dock_icon;
+                else p.hide_dock_icon = true;
+              }, cx),
+            ),
           ),
         ),
       )

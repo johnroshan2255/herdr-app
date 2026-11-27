@@ -411,6 +411,9 @@ pub struct Person {
     /// screenshots (stealth.rs). Off unless set to true.
     #[serde(skip_serializing_if = "is_false")]
     pub stealth: bool,
+    /// macOS: run without a Dock icon (stealth.rs). Off unless set to true.
+    #[serde(skip_serializing_if = "is_false")]
+    pub hide_dock_icon: bool,
     /// Minimum terminal text contrast ratio; 1 leaves program colors unchanged.
     pub minimum_contrast: f32,
     /// macOS Option sends Alt shortcuts, or follows the keyboard layout.
@@ -485,6 +488,7 @@ impl Default for Person {
             copy_on_select: true,
             pane_scrollbars: true,
             stealth: false,
+            hide_dock_icon: false,
             minimum_contrast: 1.0,
             option_as_alt: OptionAsAlt::Auto,
             appearance: Appearance::System,
@@ -535,6 +539,8 @@ pub struct Settings {
     pub copy_on_select: bool,
     /// Keep the window out of screen captures (stealth.rs).
     pub stealth: bool,
+    /// macOS: no Dock icon (stealth.rs).
+    pub hide_dock_icon: bool,
     pub minimum_contrast: f32,
     pub option_as_alt: OptionAsAlt,
     pub sounds: Sounds,
@@ -584,6 +590,7 @@ impl Default for Settings {
             clipboard_write: true,
             copy_on_select: true,
             stealth: false,
+            hide_dock_icon: false,
             minimum_contrast: 1.0,
             option_as_alt: OptionAsAlt::Auto,
             sounds: Sounds::default(),
@@ -630,6 +637,7 @@ impl Settings {
             clipboard_write: person.clipboard_write,
             copy_on_select: person.copy_on_select,
             stealth: person.stealth,
+            hide_dock_icon: person.hide_dock_icon,
             minimum_contrast: person.minimum_contrast,
             option_as_alt: person.option_as_alt,
         }
@@ -1125,11 +1133,21 @@ mod tests {
         assert_eq!(serde_json::to_value(on).unwrap()["stealth"], true);
     }
 
+    #[test]
+    fn hide_dock_icon_defaults_off_and_can_be_enabled() {
+        assert!(!Person::default().hide_dock_icon);
+        assert!(serde_json::to_value(Person::default()).unwrap().get("hide_dock_icon").is_none());
+        let on: Person = serde_json::from_str(r#"{"hide_dock_icon":true}"#).unwrap();
+        assert!(Settings::compose(&on, &crate::layout::Look::default(), true).hide_dock_icon);
+        assert!(!Settings::compose(&on, &crate::layout::Look::default(), true).stealth);
+        assert_eq!(serde_json::to_value(on).unwrap()["hide_dock_icon"], true);
+    }
+
     /// The guide agents read (written to the home folder) explains every
     /// settings.json key.
     #[test]
     fn the_guide_explains_every_setting() {
-        let all = Person { core: Some(String::new()), font: Some(String::new()), font_size: Some(1.0), font_weight: Some(400), font_weight_bold: Some(700), ui_font: Some(String::new()), telemetry: false, clipboard_write: false, copy_on_select: false, stealth: true, appearance: Appearance::Light, theme: Some(crate::layout::ThemeChoice::One(String::new())), colors: [("text".into(), String::new())].into(), ..Person::default() };
+        let all = Person { core: Some(String::new()), font: Some(String::new()), font_size: Some(1.0), font_weight: Some(400), font_weight_bold: Some(700), ui_font: Some(String::new()), telemetry: false, clipboard_write: false, copy_on_select: false, stealth: true, hide_dock_icon: true, appearance: Appearance::Light, theme: Some(crate::layout::ThemeChoice::One(String::new())), colors: [("text".into(), String::new())].into(), ..Person::default() };
         let keys: Vec<String> = serde_json::to_value(&all).unwrap().as_object().unwrap().keys().cloned().collect();
         let guide = include_str!("../defaults/AGENTS.md");
         let section = guide.split("## The person").nth(1).and_then(|s| s.split("\n## ").next()).unwrap_or_default();

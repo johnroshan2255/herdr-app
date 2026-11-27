@@ -867,6 +867,12 @@ What's about the user, never a look:
   Changes apply immediately, except that turning it on in a running app on
   macOS restarts Herdr (terminals keep running): macOS keeps capturing a
   window that was already shown shareable.
+- `hide_dock_icon`: `true` runs Herdr without a Dock icon on macOS (default
+  `false`, Settings → Privacy; no effect on Windows and Linux). The app also
+  leaves the Cmd+Tab switcher and shows no menu bar; its windows and menu
+  shortcuts work as before. Changes apply immediately. With the window
+  closed (the red button hides the app), open Herdr again from Spotlight,
+  Finder or `herdr-app` to bring it back. Independent of `stealth`.
 - `pane_scrollbars`: `false` hides the scroll position thumb at a terminal
   pane's right edge (default `true`). It shows only when the pane has
   scrollback — never on the alternate screen (editors, pagers) — and

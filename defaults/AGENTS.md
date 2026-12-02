@@ -972,12 +972,29 @@ has 124 programs (agents, editors, runtimes, tools, databases, infra);
   another mod or props starts over. `<mod>.<command>` reaches shown copies only.
 - Images and SVGs are referenced from `~/.config/herdr-app`:
   `image("mods/<name>/logo.svg")` (full color), `svg("mods/<name>/icon.svg")`
-  (tinted with the text color). Saving an asset under `mods/` updates every
+  (tinted with the text color). `image()` also takes an absolute path (or a
+  `file://` URL) to show a file from anywhere on this computer. Saving an asset under `mods/` updates every
   mod showing it, including images that were missing or invalid on first load.
 - The defaults are mods too, read them as examples: `spaces`, `agents`,
   `tabs` (the tab bar), `menu`, `prompt`, `confirm`, `help`, `toast`,
   Terminals' `picker`, `peek`, and `pane` (an
-  example pane header, not used by the default layouts), and `worktree`
+  example pane header, not used by the default layouts), `editor` (a code
+  editor pane with file tabs: Files opens clicked files in it, and so does
+  a Cmd/Ctrl-click on a source file path in a terminal, at its line; Cmd/Ctrl+S
+  saves, edits made on disk while a file is clean reload, unsaved edits are
+  kept in `editor-drafts/` until saved; props `{file?, on?, line?, column?}`;
+  other mods open a file by setting shared `"editor.open"` to
+  `{path, on, line?, column?, tab, at: Date.now(), id}` when the tab has an
+  editor pane, else with `pane.split {direction, mod: "editor", props}`), `browser`
+  (the built-in browser, macOS and Windows: an address bar over a web page;
+  a Cmd/Ctrl-click on a localhost or 127.0.0.1 URL in a terminal opens it there,
+  and the palette's Open browser starts one; props `{url?}`; other mods open a
+  page by setting shared `"browser.open"` to `{url, tab, at: Date.now(), id}`
+  when the tab has a browser pane, else with `pane.split {direction, mod: "browser", props}`),
+  `viewer` (images with zoom and fit, and 3D models, .glb/.gltf, to orbit
+  in the built-in browser on macOS and Windows; Files opens them there and so
+  does a Cmd/Ctrl-click on their paths in a terminal; props `{file, on?}`;
+  shared `"viewer.open"` as for the editor), and `worktree`
   (git worktrees as spaces: the space menu's and the + menu's New worktree,
   Open worktree (the repo's checkouts, filtered; one already shown is gone
   to) and Remove worktree open it as a dialog with props `{space, folder?,
@@ -1207,6 +1224,16 @@ indent and the spacing of the indent guides. Set `hard_tabs: true` to insert
 literal tabs. The text renderer chooses the displayed width of tab characters.
 Once a file's style is known, call `state.set_tab_size(4, false)`.
 A viewer opens beside the shell as a pane: `pane.split {direction, mod, props: { file }}`.
+A web page: `import { WebView } from "gpui-component"`, then `WebView.new(id, url)`,
+sized like a div (`.flex_1()`). It is the system's web view (WKWebView, WebView2; Linux
+shows a note) drawn over the window: it shows while your mod is on screen and hides
+under dialogs and popups. Drive it with `browserRun(id, "go" | "back" | "forward" |
+"reload" | "stop" | "focus" | "devtools", url?)` and read `browser(id)` (`{url,
+title, loading}`) from a timer; call `browserRun(id, "close")` in `close()`. A page that starts at
+`herdrfile://localhost/<absolute path>` (percent-encoded) is a local page: it and
+the files it loads come from disk (the viewer's `web/model.html` does this), and it
+can't navigate to the web.
+The `browser` mod is the example.
 The full surface is in `gpui-kit.d.ts` next to this file.
 
 ### The `herdr` module

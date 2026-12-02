@@ -1527,12 +1527,31 @@ fn materialize_component(
         Component::Image(path) => {
             warn_unhonoured_a11y(&behavior, "image", &[]);
             // HERDR: animated images need an identity to retain their frame state.
-            let mut source = gpui::ImageSource::from(path);
+            // HERDR: an absolute path (or file:// URL) is read from disk, for viewers of the
+            // person's own files; relative paths stay inside the application directory.
+            let text: &str = path.as_ref();
+            let local = std::path::Path::new(text.strip_prefix("file://").unwrap_or(text));
+            let mut source = if local.is_absolute() {
+                gpui::ImageSource::Resource(gpui::Resource::Path(local.into()))
+            } else {
+                gpui::ImageSource::from(path)
+            };
             if let gpui::ImageSource::Resource(gpui::Resource::Embedded(path)) = &mut source {
                 *path = crate::AppAssets::cache_key(path);
             }
             let mut image = gpui::img(source).id(element_id(id, behavior.key.clone()));
             image.style().refine(&refinement);
+            // HERDR: an image given both a width and a height keeps that box (and draws inside
+            // it, contained); otherwise layout derives the height from the picture's shape.
+            if let (
+                Some(gpui::Length::Definite(gpui::DefiniteLength::Absolute(gpui::AbsoluteLength::Pixels(width)))),
+                Some(gpui::Length::Definite(gpui::DefiniteLength::Absolute(gpui::AbsoluteLength::Pixels(height)))),
+            ) = (refinement.size.width, refinement.size.height)
+                && refinement.aspect_ratio.is_none()
+                && height > gpui::px(0.)
+            {
+                image.style().aspect_ratio = Some(width / height);
+            }
             image.into_any_element()
         }
         Component::Path {

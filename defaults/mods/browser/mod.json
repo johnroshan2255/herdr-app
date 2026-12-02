@@ -1,0 +1,10 @@
+{
+  "place": "none",
+  "focusable": true,
+  "link_handlers": [
+    { "kind": "url", "pattern": "(?i)^https?://(localhost|127\\.0\\.0\\.1|0\\.0\\.0\\.0|\\[::1\\])(:\\d+)?([/?#]|$)" }
+  ],
+  "palette": [
+    { "title": "Open browser", "command": "tab.new", "args": { "mod": "browser", "props": {} }, "words": "web preview localhost url" }
+  ]
+}

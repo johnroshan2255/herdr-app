@@ -198,6 +198,13 @@
       "files": [
         "LICENSE"
       ]
+    },
+    {
+      "name": "model-viewer 4.4.0 (bundles three.js, MIT, and lit, BSD-3-Clause) in mods/viewer",
+      "source": "https://github.com/google/model-viewer/tree/v4.4.0",
+      "files": [
+        "licenses/model-viewer.txt"
+      ]
     }
   ]
 }

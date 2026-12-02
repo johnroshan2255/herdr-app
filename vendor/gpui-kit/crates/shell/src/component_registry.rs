@@ -2396,7 +2396,12 @@ impl FrozenComponentRegistry {
                     "(...args) { return globalThis.__gpui.__element(globalThis.__gpui_components[",
                 );
                 source.push_str(&format!("{:?}", constructor.export));
-                source.push_str("](args.map(__unwrapState))); }\nexport { ");
+                source.push_str("](args.map(__unwrapState))); }\n");
+                // HERDR: the typings declare `{ new(...) }`, like the built-in components.
+                source.push_str(constructor.export);
+                source.push_str(".new = ");
+                source.push_str(constructor.export);
+                source.push_str(";\nexport { ");
                 source.push_str(constructor.export);
                 source.push_str(" };\n");
             }

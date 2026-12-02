@@ -2,6 +2,7 @@
   "id": "root",
   "type": "column",
   "titlebar": "none",
+  "link_handlers": ["editor", "viewer", "browser"],
   "traffic_lights": [16, 18],
   "theme": "graphite",
   "font_size": 15,

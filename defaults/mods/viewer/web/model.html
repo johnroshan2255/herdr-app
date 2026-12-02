@@ -1,0 +1,51 @@
+<!doctype html>
+<!-- The viewer mod's 3D page: ?src=<herdrfile URL of a .glb/.gltf>&bg=<hex>&fg=<hex>. Served by
+     Herdr's built-in browser through herdrfile://, so it works offline. -->
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="model-viewer.min.js"></script>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; font: 12px -apple-system, "Segoe UI", system-ui, sans-serif; }
+  model-viewer { width: 100%; height: 100%; --poster-color: transparent; }
+  #note { position: absolute; left: 12px; bottom: 10px; opacity: 0.6; pointer-events: none; }
+  #error { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; padding: 24px; text-align: center; }
+  .bar { position: absolute; top: 10px; right: 10px; display: flex; gap: 6px; }
+  .bar button { font: inherit; padding: 4px 10px; border-radius: 6px; border: 1px solid rgba(128,128,128,.4); background: rgba(128,128,128,.15); color: inherit; cursor: pointer; }
+</style>
+</head>
+<body>
+<model-viewer id="model" camera-controls touch-action="pan-y" shadow-intensity="1" exposure="1" environment-image="neutral" interaction-prompt="none"></model-viewer>
+<div class="bar">
+  <button id="rotate">Auto-rotate</button>
+  <button id="reset">Reset view</button>
+</div>
+<div id="note"></div>
+<div id="error"></div>
+<script>
+  const params = new URLSearchParams(location.search);
+  const viewer = document.getElementById("model");
+  const note = document.getElementById("note");
+  const error = document.getElementById("error");
+  document.body.style.background = params.get("bg") || "#1b1c20";
+  document.body.style.color = params.get("fg") || "#d6d6d6";
+  viewer.src = params.get("src");
+  viewer.addEventListener("load", () => {
+    const size = viewer.getDimensions();
+    const animations = viewer.availableAnimations || [];
+    note.textContent = `${size.x.toFixed(2)} × ${size.y.toFixed(2)} × ${size.z.toFixed(2)} m` +
+      (animations.length ? ` · ${animations.length} animation${animations.length > 1 ? "s" : ""}` : "");
+    if (animations.length) viewer.play();
+    document.title = "Model: " + note.textContent;
+  });
+  viewer.addEventListener("error", (e) => {
+    error.style.display = "flex";
+    error.textContent = "Couldn't load this model: " + (e.detail?.sourceError?.message || e.detail?.type || "unknown error");
+    document.title = error.textContent;
+  });
+  document.getElementById("rotate").onclick = () => viewer.autoRotate = !viewer.autoRotate;
+  document.getElementById("reset").onclick = () => { viewer.cameraOrbit = "auto auto auto"; viewer.cameraTarget = "auto auto auto"; viewer.fieldOfView = "auto"; };
+</script>
+</body>
+</html>

@@ -515,7 +515,7 @@ impl AppWindow {
     }
 
     fn with_file_events(core: Arc<Core>, requests: async_channel::Receiver<Request>, file_events: Option<crate::files::FileEvents>, window: &mut Window, cx: &mut Context<Self>) -> Self {
-        let runtime = ShellRuntime::new(cx).map_err(|e| tracing::error!("script runtime failed, mods are off: {e:#}")).ok();
+        let runtime = ShellRuntime::new_with_components(cx, crate::webview::components()).map_err(|e| tracing::error!("script runtime failed, mods are off: {e:#}")).ok();
         if let (Some(runtime), Some(events)) = (&runtime, &file_events) {
             runtime.set_source_revision_provider(events.revision_provider());
         }
@@ -4129,6 +4129,17 @@ impl AppWindow {
     }
 
     /// Which copies are on screen, for `<mod>.<command>` (`mods::send_command`).
+    /// Built-in browser pages show while the mod that draws them is on screen, and not under a
+    /// dialog or popup (GPUI would draw it beneath the page).
+    fn place_web_views(&self, cx: &App) {
+        let (_, shown) = self.visible();
+        let views = shown.iter()
+            .filter_map(|(slot, inst)| self.copies.get(slot).filter(|c| c.inst == *inst)?.root.as_ref())
+            .map(|root| root.read(cx).content().entity_id())
+            .collect();
+        crate::webview::set_shown(views, self.overlays.iter().any(|o| o.kind.modal_keys()));
+    }
+
     fn publish_shown_copies(&self) {
         let (_, shown) = self.visible();
         mods::set_shown_copies(shown.iter().filter_map(|(s, i)| self.copies.get(s).filter(|c| c.inst == *i)).map(|c| c.id).collect());
@@ -5695,6 +5706,7 @@ impl Render for AppWindow {
         let overlays = self.render_overlays(window.viewport_size(), &mut rendered_dividers, cx);
         // GPUI drops a removed handle without sending its hover-leave callback.
         self.divider_hover.retain(|key| rendered_dividers.contains(key));
+        self.place_web_views(cx);
         let tracker = self.float_tracker(cx);
         let win_tracker = self.window_tracker(cx);
         let pane_drag = self.pane_drag_layer(cx);
@@ -5754,7 +5766,10 @@ impl Render for AppWindow {
                     }
                 }
             }))
-            .capture_any_mouse_down(cx.listener(|this, ev: &MouseDownEvent, _, _| this.pointer = ev.position))
+            .capture_any_mouse_down(cx.listener(|this, ev: &MouseDownEvent, _, _| {
+                this.pointer = ev.position;
+                crate::webview::release_focus();
+            }))
             .on_mouse_move(cx.listener(|this, ev: &MouseMoveEvent, window, cx| {
                 this.drag_window(ev, window);
                 if this.drag.is_none() {
@@ -6473,6 +6488,9 @@ mod tests {
         std::fs::write(folder.join("main.js"), main_js).unwrap();
         std::fs::create_dir_all(home.join("layouts")).unwrap();
         std::fs::write(home.join("layouts/test.json"), layout.to_string()).unwrap();
+        // Shipped link handlers (editor, viewer, browser) would enroll into the test layout on its first
+        // sync; tests about link enrollment watch their own mods.
+        std::fs::write(home.join("seen.json"), r#"["links:editor","links:browser","links:viewer"]"#).unwrap();
         cx.update(crate::mods::init);
         let requests = crate::mods::install_policy();
         crate::mods::set_shared("layout".into(), json!("test"));

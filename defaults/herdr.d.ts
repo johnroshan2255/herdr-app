@@ -24,6 +24,15 @@ export function appHome(): string;
  *  (exec and writeTextFile included), so guard process side effects. */
 export function checking(): boolean;
 
+/** The built-in browser's page drawn by `WebView.new(id, url)` (from "gpui-component"): its
+ *  address, title and whether it's loading. Null before it first shows, and on Linux. Poll it
+ *  from a timer while shown; it doesn't re-render mods. */
+export function browser(id: string): { url: string; title: string; loading: boolean } | null;
+/** Acts on a built-in browser page: "go" (to `url`), "back", "forward", "reload", "stop",
+ *  "focus" (the page takes the keyboard), "devtools", or "close" (frees it: call it from the
+ *  view's close()). Does nothing for a page that isn't there. */
+export function browserRun(id: string, action: "go" | "back" | "forward" | "reload" | "stop" | "focus" | "devtools" | "close", url?: string): null;
+
 /** Reads UTF-8 text (up to 1 MiB), or null if absent. Runs off the UI thread.
  *  `on`: from that machine (a space's `machine`). */
 export function readTextFile(path: string, options?: { on?: string | null }): Promise<string | null>;

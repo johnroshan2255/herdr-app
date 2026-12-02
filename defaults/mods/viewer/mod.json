@@ -1,0 +1,9 @@
+{
+  "place": "none",
+  "link_handlers": [
+    { "kind": "file", "pattern": "(?i)\\.(png|jpe?g|gif|webp|bmp|ico|tiff?|svg|glb|gltf)$" }
+  ],
+  "palette": [
+    { "title": "View an image or 3D model", "command": "tab.new", "args": { "mod": "viewer", "props": {} }, "words": "image picture glb gltf 3d model preview" }
+  ]
+}

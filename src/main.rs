@@ -39,6 +39,7 @@ mod terminal;
 mod update;
 mod update_notes;
 mod vt;
+mod webview;
 mod win32_keys;
 mod window;
 
@@ -116,7 +117,7 @@ fn main() {
                 }
             }
         }
-        gpui_shell::host::main_with_components(gpui_shell::FrozenComponentRegistry::default());
+        gpui_shell::host::main_with_components(webview::components());
         return;
     }
     if matches!(args.get(1).map(String::as_str), Some("do" | "status" | "ls" | "commands" | "feedback" | "shot")) {

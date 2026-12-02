@@ -81,7 +81,7 @@ pub fn write_workspace() -> std::io::Result<()> {
         let _ = std::fs::remove_file(dir.join("CLAUDE.md"));
     }
     write_if_changed(&dir.join("herdr.d.ts"), DECLARATIONS)?;
-    let types = gpui_shell::type_declarations(&gpui_shell::FrozenComponentRegistry::default());
+    let types = gpui_shell::type_declarations(&crate::webview::components());
     write_if_changed(&dir.join("gpui-kit.d.ts"), &types)?;
     let _ = std::fs::remove_dir_all(frame_dir());
     for (path, bytes) in FRAME_MODS {
@@ -1157,6 +1157,12 @@ fn module(inst: Instance, copy: u64) -> HostModule {
             Ok(exec_future("hc".into(), strings(a.get(0)), None, None, EXEC_LIMIT))
         })
         .function("checking", |_| Ok(HostValue::Bool(checking())))
+        .function("browser", |a| Ok(crate::webview::state(a.string(0)?).map(|v| to_host(&v)).unwrap_or(HostValue::Null)))
+        .function("browserRun", |a| {
+            let url = a.get(2).and_then(HostValue::as_str).map(str::to_owned);
+            crate::webview::run(a.string(0)?, a.string(1)?, url.as_deref()).map_err(HostError::new)?;
+            Ok(HostValue::Null)
+        })
         .function("home", |_| Ok(home().to_string_lossy().into_owned().into()))
         .function("appHome", |_| Ok(app_dir().to_string_lossy().into_owned().into()))
         .function("fonts", |_| Ok(to_host(&json!(*FONTS.lock().unwrap()))))

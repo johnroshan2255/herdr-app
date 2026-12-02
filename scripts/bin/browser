@@ -1,0 +1,3 @@
+#!/bin/sh
+# Opens Herdr's built-in browser beside this terminal: browser [url | host | port | words].
+exec herdr-app browser "$@"

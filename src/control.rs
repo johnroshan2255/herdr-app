@@ -94,7 +94,14 @@ pub fn client(args: &[String]) -> i32 {
             Ok(a) => json!({ "do": command, "args": a }),
             Err(e) => return fail(&e),
         },
-        _ => return fail("usage: herdr-app ls | herdr-app commands | herdr-app status | herdr-app shot [file.png] | herdr-app do <command> [--arg value ... | json]"),
+        // HERDR fork: `browser [url|port]` and `files [path ...]`, typed in a Herdr terminal
+        // (scripts/bin wraps them as `browser` and `files`). The `open` mod does the opening.
+        [verb, rest @ ..] if verb == "browser" && rest.len() <= 1 => open_mod(json!({ "action": "browser", "url": rest.first() })),
+        [verb, rest @ ..] if verb == "files" => match open_paths(rest) {
+            Ok(paths) => open_mod(json!({ "action": "files", "paths": paths })),
+            Err(e) => return fail(&e),
+        },
+        _ => return fail("usage: herdr-app ls | herdr-app commands | herdr-app status | herdr-app shot [file.png] | herdr-app do <command> [--arg value ... | json] | herdr-app browser [url] | herdr-app files [path ...]"),
     };
     let mut stream = match UnixStream::connect(socket()) {
         Ok(s) => s,
@@ -120,10 +127,31 @@ pub fn client(args: &[String]) -> i32 {
             return fail("the window returned no screenshot path");
         };
         println!("{path}");
+    } else if args.first().is_some_and(|v| v == "browser" || v == "files") {
+        if let Some(error) = reply.get("error") {
+            return fail(error.as_str().unwrap_or("Herdr couldn't open it"));
+        }
     } else {
         println!("{}", serde_json::to_string_pretty(&reply).unwrap_or_default());
     }
     if reply.get("error").is_some() { 1 } else { 0 }
+}
+
+/// The `open` mod as a popup, told which terminal asked (so it opens beside that one).
+fn open_mod(mut props: Value) -> Value {
+    if let Ok(terminal) = std::env::var("HC_TERMINAL_ID") {
+        props["terminal"] = json!(terminal);
+    }
+    json!({ "do": "mod.open", "args": { "name": "open", "props": props } })
+}
+
+/// `files a.txt src/`: each path made absolute, with whether it's a folder.
+fn open_paths(paths: &[String]) -> Result<Vec<(String, bool)>, String> {
+    paths.iter().map(|path| {
+        let absolute = std::path::absolute(path).map_err(|e| format!("{path}: {e}"))?;
+        let meta = std::fs::metadata(&absolute).map_err(|e| format!("{path}: {e}"))?;
+        Ok((absolute.to_string_lossy().into_owned(), meta.is_dir()))
+    }).collect()
 }
 
 /// `--name api --argv '["pi"]'` (values that parse as JSON are JSON), or one JSON object.

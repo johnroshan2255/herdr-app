@@ -1,0 +1,6 @@
+{
+  "place": "none",
+  "title": "Open",
+  "overlay": { "kind": "popup", "at": "top", "offset": 60, "width": 440 },
+  "palette": [{ "title": "Open a file or folder…", "command": "mod.open", "args": { "name": "open" }, "words": "files folder picker choose open" }]
+}

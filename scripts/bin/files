@@ -1,0 +1,5 @@
+#!/bin/sh
+# Opens files and folders in Herdr from this terminal: files [path ...]. With no paths it asks
+# with the system picker. Files open in the editor (images and 3D models in the viewer), a
+# folder as a new space.
+exec herdr-app files "$@"

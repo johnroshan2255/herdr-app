@@ -54,8 +54,9 @@ export function pickFolder(options?: { prompt?: string }): Promise<string | null
  *  paths, in the order the picker gives them, or null when the person cancels.
  *  Rejects if the picker fails or a selected file path cannot be represented as a string.
  *  `prompt`: the confirm button's text (default "Open"). `multiple`: allow several files
- *  (default false). */
-export function pickFiles(options?: { prompt?: string; multiple?: boolean }): Promise<string[] | null>;
+ *  (default false). `folders`: folders can be chosen too; on macOS one picker takes files or
+ *  folders, on Windows and Linux the system picker takes one kind, so then it picks folders. */
+export function pickFiles(options?: { prompt?: string; multiple?: boolean; folders?: boolean }): Promise<string[] | null>;
 
 /** Plays "done" or "blocked" (the attention sounds, or the files settings.json names), or an MP3
  *  file (absolute, or relative to ~/.config/herdr-app). */

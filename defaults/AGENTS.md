@@ -704,7 +704,7 @@ The main ones:
   (personal tree edits; on shipped layouts only click/look fields change),
   `layout.reset {name?}` (reset a shipped layout and its clicks),
   `layout.clone {name, as?}` (duplicate, then switch; default `<name>-copy`).
-- App: `mod.clone {name, as?}` (duplicate; default `<name>-copy`), `mod.open {name}` (again: closes it), `overlay.close {id?}`, `app.help` (again: closes it), `app.palette` (again: closes it), `app.settings {section?}`
+- App: `mod.clone {name, as?}` (duplicate; default `<name>-copy`), `mod.open {name, props?}` (props go to the overlay; again: closes it), `overlay.close {id?}`, `app.help` (again: closes it), `app.palette` (again: closes it), `app.settings {section?}`
   (sections: `look`, `machines`, `alerts`, `updates`, `privacy`; Machines lists, updates, renames and removes ssh machines; settings edit the same files you do).
   `app.check_updates` (only a successful check reports Up to date; a failed check clears the checked time and can be retried), `app.update_core` (a newer herdr-core of this generation, terminals kept;
   never one a package manager owns), `app.welcome`, `app.whats_new`, `app.feedback {message?, from?}` (from `"person"` or `"agent"`; opens a review window, where the person can paste up to 3 screenshots; never sends until the person clicks Send), `app.reset`,
@@ -994,7 +994,10 @@ has 124 programs (agents, editors, runtimes, tools, databases, infra);
   `viewer` (images with zoom and fit, and 3D models, .glb/.gltf, to orbit
   in the built-in browser on macOS and Windows; Files opens them there and so
   does a Cmd/Ctrl-click on their paths in a terminal; props `{file, on?}`;
-  shared `"viewer.open"` as for the editor), and `worktree`
+  shared `"viewer.open"` as for the editor), `open` (a popup behind the `browser`
+  and `files` terminal commands, `herdr-app browser [url|port]` and `herdr-app files
+  [path ...]`: the browser beside that terminal, paths in the editor or viewer and
+  folders as new spaces, or with no paths the system picker), and `worktree`
   (git worktrees as spaces: the space menu's and the + menu's New worktree,
   Open worktree (the repo's checkouts, filtered; one already shown is gone
   to) and Remove worktree open it as a dialog with props `{space, folder?,

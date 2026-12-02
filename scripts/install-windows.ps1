@@ -9,6 +9,8 @@ function Install-HerdrAppFiles($Binary, $Icon, $Destination) {
         New-Item -ItemType Directory -Path $stage -Force | Out-Null
         Copy-Item -LiteralPath $Binary -Destination "$stage\herdr-app.exe"
         Copy-Item -LiteralPath $Icon -Destination "$stage\herdr-app.svg"
+        # The `browser` and `files` terminal commands (this folder is on PATH).
+        Get-ChildItem -Path "$PSScriptRoot\bin\*.cmd" | Copy-Item -Destination $stage
         # Renaming the folder leaves an already running app alive.
         if (Test-Path -LiteralPath $Destination) {
             Rename-Item -LiteralPath $Destination -NewName (Split-Path $backup -Leaf)

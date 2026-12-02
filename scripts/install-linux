@@ -10,6 +10,8 @@ cargo build --release
 data=${XDG_DATA_HOME:-$HOME/.local/share}
 mkdir -p "$HOME/.local/bin" "$data/applications" "$data/icons/hicolor/scalable/apps"
 ln -sfn "$PWD/target/release/herdr-app" "$HOME/.local/bin/herdr-app"
+# The `browser` and `files` terminal commands.
+install -m 755 scripts/bin/browser scripts/bin/files "$HOME/.local/bin/"
 cp assets/icons/herdr-ui-icon-clean.svg "$data/icons/hicolor/scalable/apps/herdr-app.svg"
 cat > "$data/applications/herdr-app.desktop" <<EOF
 [Desktop Entry]

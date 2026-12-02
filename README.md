@@ -10,6 +10,9 @@
 > Cmd/Ctrl-click a localhost URL in a terminal, or run Open browser from the palette.
 > **Viewer** (`defaults/mods/viewer`): images (zoom, fit) and 3D models (.glb/.gltf, orbit; uses Google's model-viewer,
 > bundled) open from Files or a Cmd/Ctrl-clicked path.
+> **Terminal commands** (`scripts/bin`, installed beside `herdr-app`): `browser [url|port]` opens the built-in browser next
+> to the terminal; `files [path ...]` opens files in the editor or viewer and folders as new spaces, and with no paths
+> shows the system picker (file or folder; on Windows, choose File… or Folder…).
 
 Herdr is a desktop app for terminals and coding agents. Keep work in spaces, see which agents need you, and leave terminals running when you close the window.
 
